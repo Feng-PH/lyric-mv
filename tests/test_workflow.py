@@ -82,6 +82,19 @@ class Workflow(unittest.TestCase):
         self.step("resume",success=False)
         self.step("resume",self.p)
 
+    def test_restricted_index(self):
+        # Unwritable home cache on a machine that only permits workspace writes.
+        blocked=self.dir/"not-a-folder"
+        blocked.write_text("keep",encoding="utf8")
+        self.env["LYRIC_MV_HOME"]=str(blocked)
+        self.step(*self.start,"--new","--target","Second")
+        second=next(p for p in self.p.parent.iterdir() if p != self.p)
+        self.step("save",second,"--note","checkpoint")
+        self.step("resume",second)
+        self.assertIn("checkpoint",(second/"续做.md").read_text("utf8"))
+        self.assertIn("Second",self.step("list"))
+        self.assertEqual(blocked.read_text("utf8"),"keep")
+
     def test_render(self):
         self.plan()
         self.step("plate",self.p,"001.png","--file","A.png")

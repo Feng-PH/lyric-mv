@@ -77,9 +77,13 @@ def archive(root, path):
         atomic_copy(path, dst)
 
 
-def known(base):
+def known(base, global_scope=False):
     roots = set(p.parent.resolve() for p in base.glob("*/"+STATE))
-    for f in INDEX.glob("*.json"):
+    try:
+        entries = list(INDEX.glob("*.json")) if global_scope else []
+    except OSError:
+        entries = []
+    for f in entries:
         try:
             root = Path(load_json(f)["root"]).resolve()
             if (root/STATE).is_file() and state(root)["id"] == f.stem:
@@ -94,7 +98,7 @@ def known(base):
 
 
 def select(base, key=None, global_scope=False):
-    options = [(p,s) for p,s in known(base)
+    options = [(p,s) for p,s in known(base,global_scope)
                if (s["stage"] != "完成" if not key else s["key"] == key)]
     if not global_scope:
         options = [(p,s) for p,s in options if p.parent == base]
@@ -152,8 +156,6 @@ def verify_sources(root,data):
 def save(root,data):
     data["updated"] = instant()
     dump_json(root/STATE,data)
-    INDEX.mkdir(parents=True,exist_ok=True)
-    dump_json(INDEX/(data["id"]+".json"),{"root":str(root)})
     lines = ["# "+data["title"]+" · 歌词 MV", "",
              "当前阶段　"+data["stage"],"下一步　"+data["next"],
              "目标　"+data["target"],"本地输入　"+"、".join(x["path"] for x in data["inputs"]),
@@ -174,6 +176,13 @@ def save(root,data):
     tmp=root/".resume.tmp"
     tmp.write_text("\n\n".join(lines)+"\n","utf8")
     tmp.replace(root/"续做.md")
+    # A sandbox may allow the current project but not the per-user index.
+    # Checkpoints and local discovery must still work in that environment.
+    try:
+        INDEX.mkdir(parents=True,exist_ok=True)
+        dump_json(INDEX/(data["id"]+".json"),{"root":str(root)})
+    except OSError:
+        pass
 
 
 def job_signature(root, job):
