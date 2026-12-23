@@ -1,0 +1,7 @@
+# Python >= 3.10 and FFmpeg/ffprobe with libx264 + AAC.
+numpy>=1.24
+Pillow>=10
+opencv-python-headless>=4.8
+scipy>=1.10
+moderngl>=5.9
+# Optional: faster-whisper with a local model, pypinyin, onnxruntime with ISNet.

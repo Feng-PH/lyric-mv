@@ -1,0 +1,21 @@
+# Only version the skill. Projects, account settings, logs and media stay local.
+/*
+!/.gitignore
+!/SKILL.md
+!/requirements.txt
+!/agents/
+/agents/*
+!/agents/openai.yaml
+!/references/
+/references/*
+!/references/*.md
+!/scripts/
+/scripts/*
+!/scripts/*.py
+!/scripts/ink.glsl
+!/tests/
+/tests/*
+!/tests/test_workflow.py
+__pycache__/
+*.pyc
+MV工程/

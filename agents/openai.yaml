@@ -1,0 +1,4 @@
+interface:
+  display_name: "启动歌词MV"
+  short_description: "上传歌曲和人物参考图，自动选段、分镜、逐镜绘制、剪辑、存档并继续未完成的歌词 MV"
+  default_prompt: "用 $lyric-mv 启动歌词MV，根据附件完成有声成片并自动保存进度。"
